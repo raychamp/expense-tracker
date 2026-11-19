@@ -1,20 +1,11 @@
 import { PieChart, Pie, Sector, Tooltip, ResponsiveContainer } from "recharts";
+import { formatMoney } from "./format";
+import { colorFor } from "./categoryColors";
 
-// Fixed categorical order: a category's color comes from its position in the
-// `categories` list, never from its rank, so colors stay put as totals change.
-const PALETTE = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"];
-const FALLBACK_COLOR = "#999";
-
-const formatAmount = (value) => `$${value.toLocaleString()}`;
-
-const colorFor = (category, categories) => {
-  const index = categories.indexOf(category);
-  return index >= 0 && index < PALETTE.length ? PALETTE[index] : FALLBACK_COLOR;
-};
-
-// White stroke leaves a thin gap between adjacent slices.
+// A stroke in the panel color (--surface) leaves a thin gap between adjacent slices.
+const SURFACE_COLOR = "#1b2331";
 const ColoredSlice = (props) => (
-  <Sector {...props} fill={props.payload.color} stroke="#fff" strokeWidth={2} />
+  <Sector {...props} fill={props.payload.color} stroke={SURFACE_COLOR} strokeWidth={2} />
 );
 
 function ChartTooltip({ active, payload }) {
@@ -25,7 +16,8 @@ function ChartTooltip({ active, payload }) {
   return (
     <div className="chart-tooltip">
       <p className="chart-tooltip-label">{category}</p>
-      <p>{formatAmount(amount)} · {share}% of spending</p>
+      <p>{formatMoney(amount)}</p>
+      <p className="chart-tooltip-share">{share}% of spending</p>
     </div>
   );
 }
@@ -49,10 +41,10 @@ function SpendingChart({ transactions, categories }) {
     .sort((a, b) => b.amount - a.amount);
 
   return (
-    <div className="spending-chart">
-      <h2>Spending by Category</h2>
+    <section className="panel spending-chart">
+      <h2>Where your money went</h2>
       {data.length === 0 ? (
-        <p className="chart-empty">No expenses yet.</p>
+        <p className="empty">No expenses yet. Add one above to see the breakdown.</p>
       ) : (
         <div className="spending-chart-body">
           <div className="spending-chart-pie">
@@ -77,14 +69,14 @@ function SpendingChart({ transactions, categories }) {
               <li key={d.category}>
                 <span className="legend-swatch" style={{ background: d.color }} />
                 <span className="legend-name">{d.category}</span>
-                <span className="legend-amount">{formatAmount(d.amount)}</span>
+                <span className="legend-amount">{formatMoney(d.amount)}</span>
                 <span className="legend-share">{d.share}%</span>
               </li>
             ))}
           </ul>
         </div>
       )}
-    </div>
+    </section>
   );
 }
 

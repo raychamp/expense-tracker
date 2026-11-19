@@ -1,3 +1,5 @@
+import { formatMoney } from "./format";
+
 function Summary({ transactions }) {
   const totalIncome = transactions
     .filter(t => t.type === "income")
@@ -9,21 +11,42 @@ function Summary({ transactions }) {
 
   const balance = totalIncome - totalExpenses;
 
+  if (transactions.length === 0) {
+    return (
+      <section className="summary">
+        <p className="summary-sentence">Add your first transaction to see where your money goes.</p>
+      </section>
+    );
+  }
+
+  const spentShare = totalIncome > 0 ? Math.round((totalExpenses / totalIncome) * 100) : null;
+
   return (
-    <div className="summary">
-      <div className="summary-card">
-        <h3>Income</h3>
-        <p className="income-amount">${totalIncome}</p>
-      </div>
-      <div className="summary-card">
-        <h3>Expenses</h3>
-        <p className="expense-amount">${totalExpenses}</p>
-      </div>
-      <div className="summary-card">
-        <h3>Balance</h3>
-        <p className="balance-amount">${balance}</p>
-      </div>
-    </div>
+    <section className="summary" aria-label="Summary">
+      <p className="summary-sentence">
+        {balance >= 0
+          ? `You've brought in ${formatMoney(totalIncome)}, spent ${formatMoney(totalExpenses)}, and have ${formatMoney(balance)} left.`
+          : `You've brought in ${formatMoney(totalIncome)} and spent ${formatMoney(totalExpenses)}, which puts you ${formatMoney(-balance)} over.`}
+      </p>
+      {spentShare !== null && (
+        <div className="summary-meter">
+          <div
+            className="meter-track"
+            role="meter"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.min(spentShare, 100)}
+            aria-label="Share of income spent"
+          >
+            <div
+              className={spentShare > 100 ? "meter-fill over" : "meter-fill"}
+              style={{ width: `${Math.min(spentShare, 100)}%` }}
+            />
+          </div>
+          <p className="meter-caption">{spentShare}% of income spent</p>
+        </div>
+      )}
+    </section>
   );
 }
 
